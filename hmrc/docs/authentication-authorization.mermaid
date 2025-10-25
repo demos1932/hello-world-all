@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant Frontend as Angular (Frontend)
+    participant Backend as Spring Boot (Backend)
+    participant HMRC as HMRC OAuth2 Server
+
+    Note over Frontend,Backend: User is authenticated with Bearer Token
+
+    Frontend->>Backend: POST /api/hmrc/start-auth
+    Note right of Frontend: Headers: Authorization: Bearer <user_token>
+    Backend->>Backend: 1. Parse userId from JWT\n2. Generate state & PKCE (code_verifier)\n3. Store: state → { userId, code_verifier } (e.g., Redis)
+    Backend-->>Frontend: 200 OK { authUrl: "https://hmrc/...?state=abc..." }
+
+    Frontend->>HMRC: window.location.href = authUrl
+    Note over Frontend,HMRC: Browser top-level navigation (no CORS)
+
+    HMRC-->>Frontend: HMRC Login Page
+    Frontend->>HMRC: User submits credentials
+    HMRC->>Backend: 302 Redirect to /api/hmrc/callback?code=xyz&state=abc
+    Note right of HMRC: Browser sends GET request to your backend\n(No Authorization header!)
+
+    Backend->>Backend: 1. Load state data → { userId, code_verifier }\n2. Validate state\n3. Exchange code + code_verifier for HMRC access_token\n4. Save HMRC token linked to userId
+    Backend->>Frontend: 302 Redirect to https://frontend.com/dashboard
+
+    Frontend->>Backend: GET /api/my-data
+    Note right of Frontend: Headers: Authorization: Bearer <user_token>
+    Backend->>Backend: Load user's HMRC data using stored token
+    Backend-->>Frontend: 200 OK { hmrcData: ... }

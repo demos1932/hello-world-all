@@ -1,0 +1,18 @@
+# application.yml
+hmrc:
+  client-id: your-hmrc-client-id
+  redirect-uri: https://your-backend.com/api/hmrc/callback
+  authorization-uri: https://test-api.service.hmrc.gov.uk/oauth/authorize
+  token-uri: https://test-api.service.hmrc.gov.uk/oauth/token
+  gov-test-scenario: "MTDVAT/MTDVAT-ORG/VRN/101740396" # For sandbox testing
+
+app:
+  frontend-url: https://your-frontend.com
+
+# JWT Configuration (adjust to your issuer)
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://your-issuer.com
